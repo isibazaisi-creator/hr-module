@@ -1,0 +1,1163 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HR-платформа — Складской комплекс</title>
+<style>
+:root{
+  --primary:#168bd2;--primary-dark:#0873b8;--primary-soft:#e8f5fd;--primary-soft-2:#f4faff;
+  --bg:#f6f8fb;--surface:#fff;--text:#172d42;--muted:#718496;--line:#dfe8ef;
+  --danger:#d94c4c;--danger-soft:#fff0f0;--success:#168e63;--purple:#8d38da;
+  --shadow:0 8px 28px rgba(27,72,104,.08);--radius:18px
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--text);background:var(--bg);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.55}
+img{max-width:100%}
+.app{min-height:100vh}
+.sidebar{
+  position:fixed;inset:0 auto 0 0;z-index:30;width:288px;overflow:auto;padding:22px 16px;
+  background:#fff;border-right:1px solid var(--line);transition:transform .25s ease
+}
+.logo{display:flex;align-items:center;gap:13px;padding:8px 10px 26px;font-size:20px;font-weight:900;line-height:.95}
+.logo-mark{
+  width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:14px;color:#fff;
+  background:linear-gradient(135deg,#139bdc,#0878c5);box-shadow:0 8px 18px rgba(20,139,210,.25);font-size:25px
+}
+.nav-caption{padding:12px 14px 7px;color:#9aa9b5;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.nav-row{
+  width:100%;min-height:48px;display:flex;align-items:center;gap:11px;margin:3px 0;padding:11px 13px;
+  border:0;border-radius:14px;color:#405e74;background:transparent;text-align:left
+}
+.nav-row:hover{color:var(--primary);background:var(--primary-soft-2)}
+.nav-row.active{color:var(--primary);background:var(--primary-soft);font-weight:800}
+.nav-icon{width:24px;text-align:center;font-size:19px}
+.nav-label{flex:1}
+.subnav{display:none;padding:3px 0 8px 46px}
+.nav-group.open .subnav{display:block}
+.subnav button{
+  position:relative;width:100%;padding:9px 8px 9px 16px;border:0;border-radius:10px;
+  color:#577187;background:transparent;text-align:left
+}
+.subnav button:before{
+  content:"";position:absolute;left:3px;top:17px;width:5px;height:5px;border-radius:50%;background:#c4d0d9
+}
+.subnav button:hover,.subnav button.active{color:var(--primary);background:var(--primary-soft-2);font-weight:700}
+.subnav button.active:before{background:var(--primary)}
+.main{min-height:100vh;margin-left:288px}
+.topbar{
+  position:sticky;top:0;z-index:20;height:76px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 34px;background:rgba(255,255,255,.94);border-bottom:1px solid var(--line);backdrop-filter:blur(10px)
+}
+.topbar-title{font-weight:800}
+.top-actions{display:flex;align-items:center;gap:10px}
+.icon-button{
+  width:42px;height:42px;display:grid;place-items:center;border:0;border-radius:12px;
+  color:var(--primary);background:var(--primary-soft);font-size:19px
+}
+.icon-button:hover{background:#d7effd}
+.mobile-menu{display:none}
+.content{width:min(1460px,100%);margin:auto;padding:30px 38px 60px}
+.navigation-bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:28px}
+.page-header{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:24px}
+.page-title{margin:0;font-size:30px;line-height:1.2}
+.page-description{max-width:900px;margin:9px 0 0;color:var(--muted);line-height:1.55}
+.header-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:10px 16px;
+  border:1px solid transparent;border-radius:11px;color:var(--primary);background:var(--primary-soft);font-weight:750
+}
+.btn:hover{background:#d9f0fd}
+.btn.primary{color:#fff;background:var(--primary)}
+.btn.primary:hover{background:var(--primary-dark)}
+.btn.outline{color:#4d677a;background:#fff;border-color:var(--line);box-shadow:0 5px 16px rgba(27,72,104,.06)}
+.btn.outline:hover{color:var(--primary);background:var(--primary-soft-2)}
+.btn.danger{color:var(--danger);background:var(--danger-soft)}
+.btn.danger:hover{color:#fff;background:var(--danger)}
+.btn.small{min-height:34px;padding:7px 11px;font-size:13px}
+.card,.section{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.section{overflow:hidden}
+.section-header{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:20px 23px;border-bottom:1px solid var(--line)}
+.section-header h2{margin:0;font-size:21px}
+.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:17px 21px;border-bottom:1px solid var(--line)}
+.search,.control{min-height:43px;padding:0 14px;border:1px solid #d6e2ea;border-radius:11px;color:var(--text);background:#fff;outline:none}
+.search{min-width:280px;flex:1 1 280px}
+.search:focus,.control:focus{border-color:#74c4ef;box-shadow:0 0 0 3px rgba(22,139,210,.1)}
+.status,.badge{display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border-radius:999px;font-size:13px;font-weight:800}
+.status{color:var(--success);background:#e8f8f2}
+.badge{color:var(--primary);background:var(--primary-soft)}
+.empty{padding:48px 20px;color:var(--muted);text-align:center}
+.table-wrap{overflow:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:14px 17px;border-bottom:1px solid #ebf1f5;text-align:left;font-size:14px;vertical-align:middle}
+th{color:#72899a;background:#f9fbfd;white-space:nowrap}
+.employee-row{cursor:pointer}
+.employee-row:hover{background:var(--primary-soft-2)}
+.person-cell{display:flex;align-items:center;gap:11px;min-width:220px}
+.avatar{
+  width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;overflow:hidden;border-radius:50%;
+  color:var(--primary);background:var(--primary-soft);font-weight:850
+}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.company-grid,.overview-grid,.structure-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.company-card,.overview-card{min-height:250px;display:flex;flex-direction:column;overflow:hidden;cursor:pointer;transition:.2s}
+.company-card:hover,.overview-card:hover{transform:translateY(-4px);border-color:#a7d8f5;box-shadow:0 14px 34px rgba(22,105,156,.14)}
+.card-visual{height:110px;display:grid;place-items:center;color:var(--primary);background:linear-gradient(135deg,#dff3ff,#f8fcff);font-size:42px}
+.card-body{display:flex;flex:1;flex-direction:column;padding:20px}
+.card-body h3{margin:0 0 9px}
+.card-body p{margin:0 0 18px;color:var(--muted);line-height:1.55}
+.card-body .btn{align-self:flex-start;margin-top:auto}
+.article{padding:28px}
+.article h2{margin:0 0 14px}
+.article p{color:#526b7d;line-height:1.75;white-space:pre-line}
+.article-icon{width:64px;height:64px;display:grid;place-items:center;margin-bottom:18px;border-radius:17px;color:var(--primary);background:var(--primary-soft);font-size:30px}
+.gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin-top:22px}
+.gallery-item{position:relative;min-height:180px;overflow:hidden;border:1px solid var(--line);border-radius:15px;background:#eef5f9;cursor:pointer}
+.gallery-item img{width:100%;height:210px;display:block;object-fit:cover}
+.gallery-caption{padding:10px 12px;color:#536d80;background:#fff;font-size:13px}
+.gallery-delete{position:absolute;top:9px;right:9px;width:36px;height:36px;border:0;border-radius:10px;color:#fff;background:rgba(185,49,49,.9)}
+.profile{display:grid;grid-template-columns:290px minmax(0,1fr);gap:20px}
+.profile-main,.profile-info{padding:24px}
+.profile-avatar{
+  width:120px;height:120px;display:grid;place-items:center;overflow:hidden;margin-bottom:18px;border-radius:50%;
+  color:#fff;background:linear-gradient(135deg,#168bd2,#54c3e9);font-size:32px;font-weight:900
+}
+.profile-avatar img{width:100%;height:100%;object-fit:cover}
+.profile-main h2{margin:0 0 7px}
+.profile-main p{margin:7px 0;color:var(--muted)}
+.info-row{display:flex;justify-content:space-between;gap:25px;padding:15px 0;border-bottom:1px solid #edf2f5}
+.info-row:last-child{border-bottom:0}
+.info-label{color:var(--muted)}
+.info-value{text-align:right;font-weight:700;overflow-wrap:anywhere}
+.news-tabs{display:flex;gap:8px;margin-bottom:18px;padding:8px;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:15px}
+.news-tabs button{padding:10px 16px;border:0;border-radius:10px;color:#536d80;background:transparent;white-space:nowrap}
+.news-tabs button.active{color:var(--primary);background:var(--primary-soft);font-weight:800}
+.event-grid{display:grid;grid-template-columns:1fr 1.35fr;gap:18px}
+.event-panel{padding:24px}
+.event-panel.highlight{color:#fff;background:linear-gradient(135deg,#1488d1,#29b2df);border:0}
+.event-panel.highlight .badge{color:var(--primary-dark);background:#fff}
+.event-panel h2{margin:14px 0}
+.event-person{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:13px 0;border-bottom:1px solid #e9f0f4}
+.highlight .event-person{border-color:rgba(255,255,255,.22)}
+.event-person:last-child{border-bottom:0}
+.event-name{font-weight:800}
+.event-role{margin-top:4px;font-size:13px;opacity:.75}
+.event-actions{display:flex;gap:7px;align-items:center}
+.documents-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.document-card{min-height:335px;display:flex;flex-direction:column;padding:30px}
+.document-card .file-icon{margin-bottom:26px}
+.document-card h2{margin:0 0 13px;font-size:21px}
+.document-card p{margin:0 0 14px;color:var(--muted);line-height:1.6}
+.document-card .file-meta{margin-top:auto;margin-bottom:16px}
+.document-card-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.file-icon{width:68px;height:68px;display:grid;place-items:center;border-radius:18px;color:var(--primary);background:var(--primary-soft);font-weight:900}
+.file-meta{color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.structure-card{padding:22px}
+.structure-card h3{margin:10px 0}
+.structure-card p{color:var(--muted);line-height:1.55}
+.org-chart{min-height:350px;padding:34px 26px 40px;overflow:auto;text-align:center}
+.org-tree{min-width:max-content}
+.org-generation{display:flex;justify-content:center;align-items:flex-start;gap:22px}
+.org-person-wrap{display:flex;flex-direction:column;align-items:center}
+.org-node{
+  width:278px;min-height:100px;padding:22px;border:1px solid var(--line);border-radius:16px;background:#fff;
+  box-shadow:0 7px 22px rgba(27,72,104,.08);text-align:left
+}
+.org-node.root{color:#fff;background:linear-gradient(135deg,#168bd2,#29b2df);border:0}
+.org-name{font-size:18px;font-weight:850}
+.org-role{margin-top:8px;color:var(--muted);font-size:14px;line-height:1.45}
+.org-node.root .org-role{color:rgba(255,255,255,.82)}
+.org-line-vertical{width:2px;height:40px;background:#bdd8e8}
+.org-children{position:relative;display:flex;justify-content:center;align-items:flex-start;gap:22px;padding-top:40px}
+.org-children:before{content:"";position:absolute;left:50%;top:0;width:2px;height:20px;background:#bdd8e8}
+.org-child{position:relative}
+.org-child:before{content:"";position:absolute;left:50%;top:-20px;width:2px;height:20px;background:#bdd8e8}
+.org-children.multi:after{content:"";position:absolute;top:19px;left:calc(139px);right:calc(139px);height:2px;background:#bdd8e8}
+
+/* Дашборды */
+.dashboard-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-bottom:24px}
+.dashboard-stat{min-height:132px;padding:26px}
+.dashboard-stat-value{color:var(--primary);font-size:38px;line-height:1;font-weight:900}
+.dashboard-stat-label{margin-top:16px;color:var(--muted);line-height:1.45}
+.dashboard-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.dashboard-card{min-height:590px;padding:26px}
+.dashboard-card h2{margin:3px 0 8px;font-size:23px}
+.dashboard-card-description{margin:0;color:var(--muted);font-size:14px}
+.donut-area{height:315px;display:grid;place-items:center}
+.donut{
+  position:relative;width:210px;height:210px;border-radius:50%;
+  background:conic-gradient(var(--primary) 0 var(--male-part),var(--purple) var(--male-part) var(--female-part),#b8c8d3 var(--female-part) 100%)
+}
+.donut:after{content:"";position:absolute;inset:44px;border-radius:50%;background:#fff}
+.donut-center{position:absolute;inset:0;z-index:1;display:grid;place-content:center;text-align:center}
+.donut-center strong{font-size:36px}
+.donut-center span{margin-top:5px;color:var(--muted)}
+.chart-bars{height:315px;display:flex;align-items:flex-end;gap:14px;padding:45px 22px 0;border-bottom:1px solid var(--line)}
+.chart-column{height:100%;min-width:0;flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.chart-value{margin-bottom:7px;color:#38576d;font-size:14px;font-weight:850}
+.chart-bar{width:min(64px,100%);min-height:0;border-radius:10px 10px 0 0;transition:height .3s ease}
+.chart-axis-label{height:45px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px;text-align:center}
+.chart-legend{display:flex;flex-direction:column;gap:12px;margin-top:18px}
+.legend-row{display:flex;align-items:center;gap:10px}
+.legend-dot{width:13px;height:13px;flex:0 0 13px;border-radius:50%}
+.legend-label{flex:1}
+.legend-value{font-weight:800;white-space:nowrap}
+
+.modal{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(15,44,64,.5)}
+.modal.show{display:flex}
+.modal-box{width:min(680px,100%);max-height:92vh;overflow:auto;padding:24px;border-radius:20px;background:#fff;box-shadow:0 24px 70px rgba(9,37,57,.25)}
+.modal-box.image-viewer{width:min(1050px,100%);background:#122333}
+.modal-box.image-viewer img{width:100%;max-height:78vh;object-fit:contain}
+.modal-box.document-viewer{width:min(1180px,100%);height:min(90vh,900px);display:flex;flex-direction:column;overflow:hidden}
+.modal-header{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:20px}
+.modal-header h2{margin:0;overflow-wrap:anywhere}
+.modal-close{width:38px;height:38px;flex:0 0 38px;border:0;border-radius:10px;color:#5c7384;background:#eef4f7}
+.document-preview{flex:1;min-height:520px;overflow:auto;border:1px solid var(--line);border-radius:14px;background:#f3f7fa}
+.document-preview iframe,.document-preview embed{width:100%;height:100%;min-height:520px;border:0}
+.document-preview img{display:block;max-width:100%;max-height:70vh;margin:auto}
+.document-preview video,.document-preview audio{display:block;max-width:100%;margin:30px auto}
+.text-preview{margin:0;padding:24px;white-space:pre-wrap;overflow-wrap:anywhere;color:#263f52;font:14px/1.6 Consolas,monospace}
+.preview-message{display:grid;place-items:center;min-height:500px;padding:35px;text-align:center;color:var(--muted)}
+.preview-message strong{display:block;margin-bottom:12px;color:var(--text);font-size:20px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field{display:flex;flex-direction:column;gap:7px}
+.field.full{grid-column:1/-1}
+.field span{color:#506a7e;font-size:13px;font-weight:700}
+.field input,.field select,.field textarea{width:100%;padding:11px 12px;border:1px solid #d7e2ea;border-radius:10px;color:var(--text);background:#fff;outline:none}
+.field textarea{min-height:140px;resize:vertical;line-height:1.5}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:#75c4ed;box-shadow:0 0 0 3px rgba(22,139,210,.09)}
+.file-preview{display:flex;align-items:center;gap:12px;padding:12px;border:1px dashed #bcd1df;border-radius:12px;background:#f8fbfd}
+.file-preview img{width:72px;height:72px;object-fit:cover;border-radius:12px}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
+.toast-container{position:fixed;right:20px;bottom:20px;z-index:200;display:flex;flex-direction:column;gap:10px}
+.toast{max-width:390px;padding:13px 16px;border-radius:12px;color:#fff;background:#183d56;box-shadow:0 12px 30px rgba(12,42,62,.25)}
+.toast.error{background:#b83f3f}
+.overlay{display:none}
+@media(max-width:1180px){
+  .company-grid,.overview-grid,.structure-grid{grid-template-columns:repeat(2,1fr)}
+  .dashboard-stats{grid-template-columns:repeat(2,1fr)}
+  .dashboard-grid{grid-template-columns:1fr}
+  .dashboard-card{min-height:auto}
+}
+@media(max-width:900px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .overlay{position:fixed;inset:0;z-index:29;display:none;background:rgba(16,40,57,.35)}
+  .overlay.show{display:block}
+  .main{margin-left:0}
+  .mobile-menu{display:grid}
+  .content{padding:24px 20px 50px}
+  .topbar{padding:0 20px}
+  .profile{grid-template-columns:1fr}
+}
+@media(max-width:680px){
+  .company-grid,.overview-grid,.structure-grid,.event-grid,.gallery,.documents-grid,.dashboard-stats{grid-template-columns:1fr}
+  .page-header{flex-direction:column}
+  .page-title{font-size:26px}
+  .form-grid{grid-template-columns:1fr}
+  .field.full{grid-column:auto}
+  .info-row{flex-direction:column;gap:6px}
+  .info-value{text-align:left}
+  .search{min-width:100%}
+  .topbar-title{display:none}
+  .document-card{min-height:auto;padding:23px}
+  .modal-box.document-viewer{height:92vh}
+  .dashboard-card{padding:21px}
+  .chart-bars{gap:7px;padding-left:7px;padding-right:7px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="logo">
+      <span class="logo-mark">▣</span>
+      <span>СКЛАДСКОЙ<br>КОМПЛЕКС</span>
+    </div>
+
+    <div class="nav-caption">Компания</div>
+
+    <div class="nav-group open" data-group="company">
+      <button class="nav-row" data-main="company" onclick="openGroup('company','company')">
+        <span class="nav-icon">◇</span><span class="nav-label">О компании</span><span>⌄</span>
+      </button>
+      <div class="subnav">
+        <button data-route="company-about" onclick="navigate('company-detail','about')">О компании</button>
+        <button data-route="company-mission" onclick="navigate('company-detail','mission')">Миссия</button>
+        <button data-route="company-values" onclick="navigate('company-detail','values')">Ценности</button>
+        <button data-route="company-culture" onclick="navigate('company-detail','culture')">Культура</button>
+      </div>
+    </div>
+
+    <div class="nav-group" data-group="structure">
+      <button class="nav-row" data-main="structure" onclick="openGroup('structure','employees')">
+        <span class="nav-icon">⌘</span><span class="nav-label">Структура компании</span><span>⌄</span>
+      </button>
+      <div class="subnav">
+        <button data-route="employees" onclick="navigate('employees')">Сотрудники</button>
+        <button data-route="blocks" onclick="navigate('blocks')">Структурные блоки</button>
+        <button data-route="organization" onclick="navigate('organization')">Организационная структура</button>
+      </div>
+    </div>
+
+    <div class="nav-group" data-group="documents">
+      <button class="nav-row" data-main="documents" onclick="openGroup('documents','documents','office')">
+        <span class="nav-icon">▤</span><span class="nav-label">Правила и документы</span><span>⌄</span>
+      </button>
+      <div class="subnav">
+        <button data-route="documents-office" onclick="navigate('documents','office')">Правила поведения в офисе</button>
+        <button data-route="documents-labor" onclick="navigate('documents','labor')">Правила внутреннего трудового распорядка</button>
+      </div>
+    </div>
+
+    <div class="nav-group open" data-group="news">
+      <button class="nav-row" data-main="news" onclick="openGroup('news','news')">
+        <span class="nav-icon">▣</span><span class="nav-label">Новости</span><span>⌄</span>
+      </button>
+      <div class="subnav">
+        <button data-route="holidays" onclick="navigate('holidays')">Профессиональные праздники</button>
+        <button data-route="birthdays" onclick="navigate('birthdays')">Дни рождения</button>
+      </div>
+    </div>
+
+    <button class="nav-row" data-route="dashboards" onclick="navigate('dashboards')">
+      <span class="nav-icon">▥</span><span class="nav-label">Дашборды</span>
+    </button>
+  </aside>
+
+  <div class="overlay" id="overlay" onclick="closeMenu()"></div>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="top-actions">
+        <button class="icon-button mobile-menu" onclick="toggleMenu()">☰</button>
+        <div class="topbar-title">HR-платформа</div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-button" onclick="navigate('employees')" title="Сотрудники">⌕</button>
+        <button class="icon-button" onclick="openEmployeeModal()" title="Добавить сотрудника">＋</button>
+      </div>
+    </header>
+    <main class="content" id="view"></main>
+  </div>
+</div>
+
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal-box" id="modalBox"></div>
+</div>
+<div class="toast-container" id="toasts"></div>
+
+<script>
+const DEFAULT_EMPLOYEES=[
+  {name:"Иванов Иван",gender:"Мужской",role:"Генеральный директор",dept:"Руководство",manager:"—",hire:"2020-03-15",birth:"1985-08-18",phone:"+7 495 000-00-01",email:"ivanov@company.ru",photo:""},
+  {name:"Петрова Анна",gender:"Женский",role:"HR-директор",dept:"HR",manager:"Иванов Иван",hire:"2022-05-10",birth:"1990-02-12",phone:"+7 495 000-00-02",email:"petrova@company.ru",photo:""},
+  {name:"Сидоров Максим",gender:"Мужской",role:"Коммерческий директор",dept:"Продажи",manager:"Иванов Иван",hire:"2023-01-20",birth:"1988-08-25",phone:"+7 495 000-00-03",email:"sidorov@company.ru",photo:""},
+  {name:"Кузнецова Ольга",gender:"Женский",role:"Юрист",dept:"Юридический отдел",manager:"Иванов Иван",hire:"2024-09-02",birth:"1997-11-05",phone:"+7 495 000-00-04",email:"kuznetsova@company.ru",photo:""},
+  {name:"Орлов Дмитрий",gender:"Мужской",role:"Руководитель IT",dept:"IT",manager:"Иванов Иван",hire:"2018-11-12",birth:"1978-04-19",phone:"+7 495 000-00-05",email:"orlov@company.ru",photo:""}
+];
+
+const DEFAULT_COMPANY={
+  about:{title:"О компании",short:"Основная информация о компании и направлениях её работы.",text:"Складской комплекс — современная компания, обеспечивающая надёжное хранение, обработку и перемещение товаров.\n\nМы создаём безопасную и технологичную рабочую среду, развиваем команду и постоянно улучшаем внутренние процессы.",icon:"⌂",images:[]},
+  mission:{title:"Миссия",short:"Для чего существует компания и какую пользу она создаёт.",text:"Наша миссия — обеспечивать клиентам качественный и надёжный складской сервис, создавая комфортные условия для сотрудников и устойчивую основу для развития бизнеса.",icon:"◎",images:[]},
+  values:{title:"Ценности",short:"Принципы, определяющие наши решения и взаимодействие.",text:"Ответственность — выполняем обязательства и отвечаем за результат.\n\nБезопасность — соблюдаем правила и заботимся друг о друге.\n\nКомандная работа — открыто взаимодействуем и помогаем коллегам.\n\nРазвитие — совершенствуем знания, технологии и рабочие процессы.",icon:"◇",images:[]},
+  culture:{title:"Культура",short:"Подходы к работе, коммуникации и развитию внутри компании.",text:"Корпоративная культура строится на уважении, открытом диалоге и совместном достижении результата.\n\nМы поддерживаем инициативность, обмениваемся опытом и создаём среду для профессионального развития.",icon:"♧",images:[]}
+};
+
+const DEFAULT_HOLIDAYS=[
+  {id:"h1",title:"День работника торговли",date:"2026-07-25",description:"Профессиональный праздник сотрудников торговой и коммерческой сферы."},
+  {id:"h2",title:"День рекрутера",date:"2026-09-20",description:"Профессиональный праздник специалистов по подбору персонала."},
+  {id:"h3",title:"День автомобилиста",date:"2026-10-25",description:"Праздник водителей и специалистов автомобильного транспорта."},
+  {id:"h4",title:"День логиста",date:"2026-11-05",description:"Профессиональный праздник сотрудников логистической отрасли."}
+];
+
+const DEFAULT_DOCUMENTS=[
+  {title:"Правила поведения в офисе",description:"Основные нормы делового поведения, безопасности и взаимодействия.",name:"",type:"",size:0,added:"",data:""},
+  {title:"Правила внутреннего трудового распорядка",description:"Режим работы, обязанности сотрудников и порядок взаимодействия.",name:"",type:"",size:0,added:"",data:""}
+];
+
+function load(key,fallback){
+  try{
+    const value=localStorage.getItem(key);
+    return value?JSON.parse(value):JSON.parse(JSON.stringify(fallback));
+  }catch(e){
+    return JSON.parse(JSON.stringify(fallback));
+  }
+}
+
+let employees=load("cloudsun_hr_employees",DEFAULT_EMPLOYEES);
+let company=load("cloudsun_hr_company",DEFAULT_COMPANY);
+let holidays=load("cloudsun_hr_holidays",DEFAULT_HOLIDAYS);
+let documents=load("cloudsun_hr_documents",DEFAULT_DOCUMENTS);
+
+if(!documents.length)documents=JSON.parse(JSON.stringify(DEFAULT_DOCUMENTS));
+documents=documents.map(d=>({
+  title:d.title||d.name||"Документ",description:d.description||"",name:d.name||"",
+  type:d.type||"",size:d.size||0,added:d.added||"",data:d.data||""
+}));
+
+let route="company",param=null;
+let routeHistory=[];
+
+function save(){
+  try{
+    localStorage.setItem("cloudsun_hr_employees",JSON.stringify(employees));
+    localStorage.setItem("cloudsun_hr_company",JSON.stringify(company));
+    localStorage.setItem("cloudsun_hr_holidays",JSON.stringify(holidays));
+    localStorage.setItem("cloudsun_hr_documents",JSON.stringify(documents));
+    return true;
+  }catch(e){
+    toast("Недостаточно места в хранилище. Уменьшите размер загружаемых файлов.","error");
+    return false;
+  }
+}
+function esc(v){
+  return String(v??"").replaceAll("&","&amp;").replaceAll("<","&lt;")
+    .replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;");
+}
+function initials(name){
+  return String(name||"?").trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase();
+}
+function avatar(employee,cls="avatar"){
+  return `<span class="${cls}">${employee.photo?`<img src="${employee.photo}" alt="">`:esc(initials(employee.name))}</span>`;
+}
+function formatDate(value){
+  if(!value)return "—";
+  const d=new Date(value+"T00:00:00");
+  return isNaN(d)?esc(value):d.toLocaleDateString("ru-RU");
+}
+function monthName(n){return new Date(2026,n,1).toLocaleString("ru-RU",{month:"long"})}
+function toast(text,type=""){
+  const node=document.createElement("div");
+  node.className="toast "+type;
+  node.textContent=text;
+  document.getElementById("toasts").appendChild(node);
+  setTimeout(()=>node.remove(),3500);
+}
+function navigate(next,nextParam=null,remember=true){
+  if(remember&&(route!==next||param!==nextParam))routeHistory.push({route,param});
+  route=next;param=nextParam;updateNav();render();closeMenu();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function goBack(){
+  const previous=routeHistory.pop();
+  if(previous){
+    route=previous.route;param=previous.param;updateNav();render();closeMenu();
+    window.scrollTo({top:0,behavior:"smooth"});
+  }else goHome();
+}
+function goHome(){
+  if(route!=="company")routeHistory.push({route,param});
+  route="company";param=null;updateNav();render();closeMenu();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function navigationBar(){
+  return `<div class="navigation-bar">
+    <button class="btn outline" onclick="goBack()">← Назад</button>
+    <button class="btn outline" onclick="goHome()">⌂ Главное меню</button>
+  </div>`;
+}
+function openGroup(group,next,nextParam=null){
+  document.querySelector(`[data-group="${group}"]`)?.classList.add("open");
+  navigate(next,nextParam);
+}
+function updateNav(){
+  document.querySelectorAll(".nav-row,.subnav button").forEach(x=>x.classList.remove("active"));
+  let active=route;
+  if(route==="company-detail")active="company-"+param;
+  if(route==="employee")active="employees";
+  if(route==="documents")active="documents-"+(param||"office");
+  document.querySelectorAll(`[data-route="${active}"]`).forEach(x=>x.classList.add("active"));
+
+  if(["company","company-detail"].includes(route)){
+    document.querySelector('[data-main="company"]')?.classList.add("active");
+    document.querySelector('[data-group="company"]')?.classList.add("open");
+  }
+  if(["employees","employee","blocks","organization"].includes(route)){
+    document.querySelector('[data-main="structure"]')?.classList.add("active");
+    document.querySelector('[data-group="structure"]')?.classList.add("open");
+  }
+  if(route==="documents"){
+    document.querySelector('[data-main="documents"]')?.classList.add("active");
+    document.querySelector('[data-group="documents"]')?.classList.add("open");
+  }
+  if(["news","holidays","birthdays"].includes(route)){
+    document.querySelector('[data-main="news"]')?.classList.add("active");
+    document.querySelector('[data-group="news"]')?.classList.add("open");
+  }
+}
+function toggleMenu(){
+  document.getElementById("sidebar").classList.toggle("open");
+  document.getElementById("overlay").classList.toggle("show");
+}
+function closeMenu(){
+  document.getElementById("sidebar").classList.remove("open");
+  document.getElementById("overlay").classList.remove("show");
+}
+function openModal(html,mode=""){
+  document.getElementById("modalBox").className="modal-box"+(mode?" "+mode:"");
+  document.getElementById("modalBox").innerHTML=html;
+  document.getElementById("modal").classList.add("show");
+}
+function closeModal(){
+  document.getElementById("modal").classList.remove("show");
+  document.getElementById("modalBox").innerHTML="";
+}
+function render(){
+  const methods={
+    company:renderCompany,
+    "company-detail":()=>renderCompanyDetail(param),
+    employees:renderEmployees,
+    employee:()=>renderEmployee(param),
+    blocks:renderBlocks,
+    organization:renderOrganization,
+    documents:renderDocuments,
+    news:renderNews,
+    holidays:renderHolidays,
+    birthdays:renderBirthdays,
+    dashboards:renderDashboards
+  };
+  (methods[route]||renderCompany)();
+  document.getElementById("view").insertAdjacentHTML("afterbegin",navigationBar());
+}
+
+function renderCompany(){
+  document.getElementById("view").innerHTML=`
+    <div class="page-header">
+      <div><h1 class="page-title">О компании</h1>
+      <p class="page-description">Миссия, ценности и корпоративная культура. В каждом подразделе можно добавлять, просматривать и удалять изображения.</p></div>
+    </div>
+    <div class="company-grid">
+      ${Object.entries(company).map(([key,item])=>`
+        <article class="card company-card" onclick="navigate('company-detail','${key}')">
+          <div class="card-visual">${esc(item.icon)}</div>
+          <div class="card-body">
+            <h3>${esc(item.title)}</h3><p>${esc(item.short)}</p>
+            <span class="badge">Изображений: ${(item.images||[]).length}</span>
+            <button class="btn" style="margin-top:15px">Открыть →</button>
+          </div>
+        </article>`).join("")}
+    </div>`;
+}
+function renderCompanyDetail(key){
+  const item=company[key]||company.about;
+  document.getElementById("view").innerHTML=`
+    <div class="page-header">
+      <div><h1 class="page-title">${esc(item.title)}</h1><p class="page-description">${esc(item.short)}</p></div>
+      <div class="header-actions">
+        <button class="btn outline" onclick="openCompanyEditor('${key}')">✎ Редактировать</button>
+        <button class="btn primary" onclick="openImageUpload('${key}')">＋ Добавить изображение</button>
+      </div>
+    </div>
+    <article class="section">
+      <div class="article">
+        <div class="article-icon">${esc(item.icon)}</div>
+        <h2>${esc(item.title)}</h2><p>${esc(item.text)}</p>
+        <div class="section-header" style="padding:20px 0 12px;margin-top:18px">
+          <h2>Изображения</h2><span class="badge">${(item.images||[]).length}</span>
+        </div>
+        ${(item.images||[]).length?`
+          <div class="gallery">
+            ${item.images.map((img,i)=>`
+              <div class="gallery-item" onclick="viewImage('${key}',${i})">
+                <img src="${img.data}" alt="${esc(img.name)}">
+                <button class="gallery-delete" onclick="event.stopPropagation();deleteCompanyImage('${key}',${i})">✕</button>
+                <div class="gallery-caption">${esc(img.name)}</div>
+              </div>`).join("")}
+          </div>`:`<div class="empty">Изображения ещё не добавлены.</div>`}
+      </div>
+    </article>`;
+}
+function openCompanyEditor(key){
+  const item=company[key];
+  openModal(`
+    <div class="modal-header"><h2>Редактирование раздела</h2><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <div class="form-grid">
+      <label class="field full"><span>Название</span><input id="cTitle" value="${esc(item.title)}"></label>
+      <label class="field full"><span>Краткое описание</span><input id="cShort" value="${esc(item.short)}"></label>
+      <label class="field full"><span>Содержание</span><textarea id="cText">${esc(item.text)}</textarea></label>
+    </div>
+    <div class="modal-actions"><button class="btn outline" onclick="closeModal()">Отмена</button><button class="btn primary" onclick="saveCompanyText('${key}')">Сохранить</button></div>`);
+}
+function saveCompanyText(key){
+  company[key].title=document.getElementById("cTitle").value.trim();
+  company[key].short=document.getElementById("cShort").value.trim();
+  company[key].text=document.getElementById("cText").value.trim();
+  save();closeModal();render();toast("Раздел обновлён.");
+}
+function openImageUpload(key){
+  openModal(`
+    <div class="modal-header"><h2>Добавить изображение</h2><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <div class="form-grid">
+      <label class="field full"><span>Файл изображения</span><input id="companyImage" type="file" accept="image/*"></label>
+      <label class="field full"><span>Название или подпись</span><input id="companyImageName" placeholder="Например: Наш офис"></label>
+    </div>
+    <div class="modal-actions"><button class="btn outline" onclick="closeModal()">Отмена</button><button class="btn primary" onclick="saveCompanyImage('${key}')">Добавить</button></div>`);
+}
+async function saveCompanyImage(key){
+  const file=document.getElementById("companyImage").files[0];
+  if(!file){toast("Выберите изображение.","error");return}
+  if(file.size>2.5*1024*1024){toast("Размер изображения не должен превышать 2,5 МБ.","error");return}
+  const data=await readFile(file);
+  company[key].images=company[key].images||[];
+  company[key].images.push({name:document.getElementById("companyImageName").value.trim()||file.name,data});
+  if(save()){closeModal();render();toast("Изображение добавлено.")}
+}
+function deleteCompanyImage(key,index){
+  if(!confirm("Удалить изображение?"))return;
+  company[key].images.splice(index,1);save();render();toast("Изображение удалено.");
+}
+function viewImage(key,index){
+  const image=company[key].images[index];
+  openModal(`<div class="modal-header" style="color:#fff"><h2>${esc(image.name)}</h2><button class="modal-close" onclick="closeModal()">✕</button></div><img src="${image.data}" alt="">`,"image-viewer");
+}
+
+function renderEmployees(){
+  document.getElementById("view").innerHTML=`
+    <div class="page-header">
+      <div><h1 class="page-title">Сотрудники</h1><p class="page-description">Загрузка и отображение фотографий, персональные данные и структура подчинения.</p></div>
+      <div class="header-actions"><span class="status">Сотрудников: ${employees.length}</span><button class="btn primary" onclick="openEmployeeModal()">＋ Добавить</button></div>
+    </div>
+    <section class="section">
+      <div class="toolbar"><input class="search" id="employeeSearch" placeholder="Поиск по ФИО, должности или подразделению" oninput="filterEmployees()"></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Сотрудник</th><th>Пол</th><th>Должность</th><th>Подразделение</th><th>Руководитель</th></tr></thead>
+        <tbody id="employeesBody">${employeeRows(employees)}</tbody>
+      </table></div>
+    </section>`;
+}
+function employeeRows(list){
+  return list.length?list.map(employee=>{
+    const i=employees.indexOf(employee);
+    return `<tr class="employee-row" onclick="navigate('employee',${i})">
+      <td><div class="person-cell">${avatar(employee)}<strong>${esc(employee.name)}</strong></div></td>
+      <td>${esc(employee.gender||"Не указан")}</td><td>${esc(employee.role||"—")}</td>
+      <td>${esc(employee.dept||"—")}</td><td>${esc(employee.manager||"—")}</td>
+    </tr>`;
+  }).join(""):`<tr><td colspan="5" class="empty">Сотрудники не найдены.</td></tr>`;
+}
+function filterEmployees(){
+  const q=document.getElementById("employeeSearch").value.toLowerCase();
+  const list=employees.filter(e=>Object.values(e).filter(x=>typeof x==="string"&&!x.startsWith("data:")).join(" ").toLowerCase().includes(q));
+  document.getElementById("employeesBody").innerHTML=employeeRows(list);
+}
+function renderEmployee(index){
+  const e=employees[Number(index)];
+  if(!e){navigate("employees");return}
+  document.getElementById("view").innerHTML=`
+    <div class="page-header">
+      <div><h1 class="page-title">Карточка сотрудника</h1><p class="page-description">Фотография, контакты и рабочая информация.</p></div>
+      <div class="header-actions"><button class="btn outline" onclick="openEmployeeModal(${index})">✎ Редактировать</button><button class="btn danger" onclick="deleteEmployee(${index})">Удалить</button></div>
+    </div>
+    <div class="profile">
+      <section class="card profile-main">${avatar(e,"profile-avatar")}<h2>${esc(e.name)}</h2><p>${esc(e.role||"—")}</p><p><strong>${esc(e.dept||"—")}</strong></p></section>
+      <section class="card profile-info">
+        ${infoRow("Пол",e.gender||"Не указан")}
+        ${infoRow("Руководитель",e.manager||"—")}
+        ${infoRow("Дата приёма",formatDate(e.hire))}
+        ${infoRow("Дата рождения",formatDate(e.birth))}
+        ${infoRow("Телефон",e.phone||"—")}
+        ${infoRow("Почта",e.email||"—")}
+      </section>
+    </div>`;
+}
+function infoRow(label,value){
+  return `<div class="info-row"><span class="info-label">${esc(label)}</span><span class="info-value">${esc(value)}</span></div>`;
+}
+function openEmployeeModal(index=null){
+  const e=index===null?{name:"",gender:"",role:"",dept:"",manager:"",hire:"",birth:"",phone:"",email:"",photo:""}:employees[index];
+  window.pendingPhoto=e.photo||"";
+  openModal(`
+    <div class="modal-header"><h2>${index===null?"Добавить сотрудника":"Редактировать сотрудника"}</h2><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <div class="form-grid">
+      <label class="field full"><span>Фотография</span><input id="ePhoto" type="file" accept="image/*" onchange="previewEmployeePhoto(event)"></label>
+      <div class="field full"><div class="file-preview" id="photoPreview">${e.photo?`<img src="${e.photo}" alt="">`:`<span class="avatar">${esc(initials(e.name))}</span>`}<span>PNG, JPG, WebP — до 2,5 МБ</span></div></div>
+      <label class="field"><span>Фамилия Имя *</span><input id="eName" value="${esc(e.name)}"></label>
+      <label class="field"><span>Пол *</span><select id="eGender"><option value="">Выберите</option><option ${e.gender==="Мужской"?"selected":""}>Мужской</option><option ${e.gender==="Женский"?"selected":""}>Женский</option><option ${e.gender==="Не указан"?"selected":""}>Не указан</option></select></label>
+      <label class="field"><span>Должность *</span><input id="eRole" value="${esc(e.role)}"></label>
+      <label class="field"><span>Подразделение *</span><input id="eDept" value="${esc(e.dept)}"></label>
+      <label class="field"><span>Руководитель</span><input id="eManager" value="${esc(e.manager)}"></label>
+      <label class="field"><span>Дата приёма *</span><input id="eHire" type="date" value="${esc(e.hire)}"></label>
+      <label class="field"><span>Дата рождения *</span><input id="eBirth" type="date" value="${esc(e.birth)}"></label>
+      <label class="field"><span>Телефон</span><input id="ePhone" value="${esc(e.phone)}"></label>
+      <label class="field"><span>Почта</span><input id="eEmail" type="email" value="${esc(e.email)}"></label>
+    </div>
+    <div class="modal-actions"><button class="btn outline" onclick="closeModal()">Отмена</button><button class="btn primary" onclick="saveEmployee(${index===null?"null":index})">Сохранить</button></div>`);
+}
+async function previewEmployeePhoto(event){
+  const file=event.target.files[0];
+  if(!file)return;
+  if(file.size>2.5*1024*1024){toast("Фотография превышает 2,5 МБ.","error");event.target.value="";return}
+  window.pendingPhoto=await readFile(file);
+  document.getElementById("photoPreview").innerHTML=`<img src="${window.pendingPhoto}" alt=""><span>${esc(file.name)}</span>`;
+}
+function saveEmployee(index){
+  const e={
+    name:document.getElementById("eName").value.trim(),
+    gender:document.getElementById("eGender").value,
+    role:document.getElementById("eRole").value.trim(),
+    dept:document.getElementById("eDept").value.trim(),
+    manager:document.getElementById("eManager").value.trim()||"—",
+    hire:document.getElementById("eHire").value,
+    birth:document.getElementById("eBirth").value,
+    phone:document.getElementById("ePhone").value.trim(),
+    email:document.getElementById("eEmail").value.trim(),
+    photo:window.pendingPhoto||""
+  };
+  if(!e.name||!e.gender||!e.role||!e.dept||!e.hire||!e.birth){toast("Заполните обязательные поля.","error");return}
+  if(index===null)employees.push(e);else employees[index]=e;
+  if(save()){
+    closeModal();navigate(index===null?"employees":"employee",index===null?null:index);
+    toast("Данные сотрудника сохранены.");
+  }
+}
+function deleteEmployee(index){
+  if(!confirm(`Удалить сотрудника «${employees[index].name}»?`))return;
+  employees.splice(index,1);save();navigate("employees");toast("Сотрудник удалён.");
+}
+
+function renderBlocks(){
+  const map={};
+  employees.forEach(e=>(map[e.dept||"Без подразделения"]??=[]).push(e));
+  document.getElementById("view").innerHTML=`
+    <div class="page-header"><div><h1 class="page-title">Структурные блоки</h1><p class="page-description">Автоматически сформированы по подразделениям сотрудников.</p></div></div>
+    <div class="structure-grid">${Object.entries(map).map(([name,list])=>`
+      <article class="card structure-card"><span class="badge">${list.length} чел.</span><h3>${esc(name)}</h3><p>${list.map(e=>esc(e.name)).join(", ")}</p></article>`).join("")}</div>`;
+}
+function renderOrganization(){
+  const roots=employees.filter(e=>!e.manager||e.manager==="—"||!employees.some(x=>x.name===e.manager));
+  document.getElementById("view").innerHTML=`
+    <div class="page-header">
+      <div><h1 class="page-title">Организационная структура</h1>
+      <p class="page-description">Иерархия сотрудников компании, сформированная на основании поля «Руководитель».</p></div>
+      <span class="status">Сотрудников: ${employees.length}</span>
+    </div>
+    <section class="section">
+      <div class="org-chart">
+        <div class="org-tree">
+          ${roots.length?`<div class="org-generation">${roots.map(e=>orgBranch(e,new Set(),true)).join("")}</div>`:`<div class="empty">Нет данных.</div>`}
+        </div>
+      </div>
+    </section>`;
+}
+function orgBranch(employee,visited,root=false){
+  if(visited.has(employee.name))return "";
+  const nextVisited=new Set(visited);nextVisited.add(employee.name);
+  const children=employees.filter(x=>x.manager===employee.name&&x.name!==employee.name);
+  return `<div class="org-person-wrap">
+    <div class="org-node ${root?"root":""}">
+      <div class="org-name">${esc(employee.name)}</div>
+      <div class="org-role">${esc(employee.role||"—")} · ${esc(employee.dept||"—")}</div>
+    </div>
+    ${children.length?`
+      <div class="org-children ${children.length>1?"multi":""}">
+        ${children.map(child=>`<div class="org-child">${orgBranch(child,nextVisited,false)}</div>`).join("")}
+      </div>`:""}
+  </div>`;
+}
+
+function renderDocuments(){
+  const index=param==="labor"?1:0;
+  const d=documents[index]||DEFAULT_DOCUMENTS[index];
+
+  document.getElementById("view").innerHTML=`
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">${esc(d.title)}</h1>
+        <p class="page-description">${esc(d.description||"Документ компании для ознакомления сотрудников.")}</p>
+      </div>
+      ${d.data?`<button class="btn primary" onclick="openDocumentUpload(${index})">＋ Заменить документ</button>`:
+      `<button class="btn primary" onclick="openDocumentUpload(${index})">＋ Прикрепить документ</button>`}
+    </div>
+    <div class="documents-grid">
+      <article class="card document-card">
+        <div class="file-icon">${d.name?esc(fileType(d.name)):"▤"}</div>
+        <h2>${esc(d.title||d.name||"Документ")}</h2>
+        <p>${esc(d.description||"Документ компании для ознакомления сотрудников.")}</p>
+        <div class="file-meta">
+          ${d.data?`${esc(d.name)} · ${formatBytes(d.size)} · добавлен ${formatDate(d.added)}`:"Документ ещё не прикреплён"}
+        </div>
+        <div class="document-card-actions">
+          ${d.data
+            ?`<button class="btn" onclick="openDocument(${index})">Открыть документ →</button>
+              <button class="btn outline small" onclick="openDocumentUpload(${index})">Заменить</button>
+              <button class="btn danger small" onclick="deleteDocument(${index})">Удалить файл</button>`
+            :`<button class="btn" onclick="openDocumentUpload(${index})">Прикрепить документ →</button>`}
+        </div>
+      </article>
+    </div>`;
+}
+function openDocumentUpload(index=null){
+  const current=index===null?{title:"",description:""}:documents[index];
+  openModal(`
+    <div class="modal-header"><h2>${index===null?"Прикрепить документ":"Прикрепить файл к документу"}</h2><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <div class="form-grid">
+      <label class="field full"><span>Название документа *</span><input id="docTitle" value="${esc(current.title||"")}" placeholder="Например: Правила внутреннего распорядка"></label>
+      <label class="field full"><span>Описание</span><textarea id="docDescription" placeholder="Краткое описание документа">${esc(current.description||"")}</textarea></label>
+      <label class="field full"><span>Файл любого формата *</span><input id="docFile" type="file"></label>
+      <div class="field full"><span>Файл сохраняется в браузере и доступен для просмотра или открытия без кнопки скачивания. Рекомендуемый размер — до 3 МБ.</span></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn outline" onclick="closeModal()">Отмена</button>
+      <button class="btn primary" onclick="saveDocument(${index===null?"null":index})">Прикрепить</button>
+    </div>`);
+}
+async function saveDocument(index){
+  const file=document.getElementById("docFile").files[0];
+  const title=document.getElementById("docTitle").value.trim();
+  if(!title){toast("Укажите название документа.","error");return}
+  if(!file){toast("Выберите файл.","error");return}
+  if(file.size>3*1024*1024){toast("Файл превышает 3 МБ. Выберите файл меньшего размера.","error");return}
+
+  const data=await readFile(file);
+  const documentData={
+    title,
+    description:document.getElementById("docDescription").value.trim(),
+    name:file.name,type:file.type||getMimeFromName(file.name),size:file.size,
+    added:new Date().toISOString().slice(0,10),data
+  };
+
+  if(index===null)documents.push(documentData);else documents[index]=documentData;
+  if(save()){closeModal();render();toast("Документ прикреплён.")}
+}
+async function openDocument(index){
+  const documentItem=documents[index];
+  if(!documentItem||!documentItem.data){toast("Файл ещё не прикреплён.","error");return}
+
+  const type=(documentItem.type||getMimeFromName(documentItem.name)).toLowerCase();
+  const extension=(documentItem.name.split(".").pop()||"").toLowerCase();
+  let preview="";
+
+  if(type.startsWith("image/"))preview=`<img src="${documentItem.data}" alt="${esc(documentItem.name)}">`;
+  else if(type.startsWith("video/"))preview=`<video src="${documentItem.data}" controls autoplay></video>`;
+  else if(type.startsWith("audio/"))preview=`<audio src="${documentItem.data}" controls autoplay></audio>`;
+  else if(type==="application/pdf"||extension==="pdf")preview=`<iframe src="${documentItem.data}" title="${esc(documentItem.name)}"></iframe>`;
+  else if(type.startsWith("text/")||["txt","csv","json","xml","md","html","css","js"].includes(extension)){
+    try{
+      const text=await dataUrlToText(documentItem.data);
+      preview=`<pre class="text-preview">${esc(text)}</pre>`;
+    }catch(e){preview=unsupportedPreview(documentItem)}
+  }else{
+    preview=`<div class="preview-message"><div>
+      <strong>${esc(documentItem.name)}</strong>
+      <p>Файл прикреплён и доступен для открытия.</p>
+      <p>Предварительный просмотр этого формата зависит от возможностей браузера.</p>
+      <button class="btn primary" onclick="openDocumentInBrowser(${index})">Открыть файл в браузере →</button>
+    </div></div>`;
+  }
+
+  openModal(`
+    <div class="modal-header">
+      <div><h2>${esc(documentItem.title)}</h2><div class="file-meta">${esc(documentItem.name)} · ${formatBytes(documentItem.size)}</div></div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="document-preview">${preview}</div>
+  `,"document-viewer");
+}
+function unsupportedPreview(documentItem){
+  return `<div class="preview-message"><div><strong>${esc(documentItem.name)}</strong><p>Предварительный просмотр этого формата недоступен.</p></div></div>`;
+}
+function openDocumentInBrowser(index){
+  const documentItem=documents[index];
+  if(!documentItem?.data)return;
+  const opened=window.open(documentItem.data,"_blank");
+  if(!opened)toast("Разрешите открытие всплывающих окон в браузере.","error");
+}
+function deleteDocument(index){
+  const item=documents[index];
+  if(!item?.data)return;
+  if(!confirm("Удалить прикреплённый файл?"))return;
+
+  if(index<DEFAULT_DOCUMENTS.length){
+    documents[index]={title:item.title,description:item.description,name:"",type:"",size:0,added:"",data:""};
+  }else documents.splice(index,1);
+
+  save();render();toast("Прикреплённый файл удалён.");
+}
+function fileType(name){
+  const ext=(name.split(".").pop()||"FILE").toUpperCase();
+  return ext.length>5?"FILE":ext;
+}
+function formatBytes(bytes){
+  if(!bytes)return "0 Б";
+  if(bytes<1024)return bytes+" Б";
+  if(bytes<1048576)return (bytes/1024).toFixed(1)+" КБ";
+  return (bytes/1048576).toFixed(1)+" МБ";
+}
+function getMimeFromName(name){
+  const ext=(name.split(".").pop()||"").toLowerCase();
+  const map={
+    pdf:"application/pdf",txt:"text/plain",csv:"text/csv",json:"application/json",
+    xml:"text/xml",html:"text/html",htm:"text/html",css:"text/css",js:"text/javascript",
+    jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",gif:"image/gif",webp:"image/webp",
+    svg:"image/svg+xml",mp3:"audio/mpeg",wav:"audio/wav",mp4:"video/mp4",webm:"video/webm",
+    doc:"application/msword",docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    xls:"application/vnd.ms-excel",xlsx:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    ppt:"application/vnd.ms-powerpoint",pptx:"application/vnd.openxmlformats-officedocument.presentationml.presentation",
+    zip:"application/zip",rar:"application/vnd.rar"
+  };
+  return map[ext]||"application/octet-stream";
+}
+function dataUrlToText(dataUrl){return fetch(dataUrl).then(response=>response.text())}
+
+function newsTabs(active){
+  return `<div class="news-tabs">
+    <button class="${active==="holidays"?"active":""}" onclick="navigate('holidays')">Профессиональные праздники</button>
+    <button class="${active==="birthdays"?"active":""}" onclick="navigate('birthdays')">Дни рождения</button>
+  </div>`;
+}
+function renderNews(){
+  document.getElementById("view").innerHTML=`
+    <div class="page-header"><div><h1 class="page-title">Новости</h1><p class="page-description">Профессиональные праздники и дни рождения сотрудников.</p></div></div>
+    <div class="overview-grid">
+      <article class="card overview-card" onclick="navigate('holidays')"><div class="card-visual">★</div><div class="card-body"><h3>Профессиональные праздники</h3><p>Календарь с добавлением, просмотром и удалением событий.</p><button class="btn">Открыть →</button></div></article>
+      <article class="card overview-card" onclick="navigate('birthdays')"><div class="card-visual">♛</div><div class="card-body"><h3>Дни рождения</h3><p>Именинники сегодня и список по выбранному месяцу.</p><button class="btn">Открыть →</button></div></article>
+    </div>`;
+}
+function renderBirthdays(){
+  const now=new Date(),today=employees.filter(e=>{
+    const d=parseDate(e.birth);return d&&d.getMonth()===now.getMonth()&&d.getDate()===now.getDate();
+  });
+  document.getElementById("view").innerHTML=`
+    <div class="page-header"><div><h1 class="page-title">Дни рождения</h1><p class="page-description">Данные автоматически формируются из списка сотрудников.</p></div></div>
+    ${newsTabs("birthdays")}
+    <div class="event-grid">
+      <section class="card event-panel highlight"><span class="badge">Сегодня</span><h2>Сегодня день рождения</h2>
+        ${today.length?today.map(e=>eventPerson(e.name,e.role,"🎉")).join(""):`<p>Сегодня именинников нет.</p>`}
+      </section>
+      <section class="card event-panel">
+        <div class="section-header" style="padding:0 0 18px;border:0">
+          <div><span class="badge">По месяцам</span><h2>Именинники месяца</h2></div>
+          <select class="control" id="birthMonth" onchange="renderBirthMonth()">${monthOptions(now.getMonth())}</select>
+        </div>
+        <div id="birthMonthList"></div>
+      </section>
+    </div>`;
+  renderBirthMonth();
+}
+function renderBirthMonth(){
+  const target=document.getElementById("birthMonthList");
+  if(!target)return;
+  const month=Number(document.getElementById("birthMonth").value);
+  const list=employees.filter(e=>{const d=parseDate(e.birth);return d&&d.getMonth()===month})
+    .sort((a,b)=>parseDate(a.birth).getDate()-parseDate(b.birth).getDate());
+  target.innerHTML=list.length?list.map(e=>eventPerson(
+    e.name,`${e.role} · ${e.dept}`,
+    String(parseDate(e.birth).getDate()).padStart(2,"0")+"."+String(month+1).padStart(2,"0")
+  )).join(""):`<div class="empty">В выбранном месяце именинников нет.</div>`;
+}
+function renderHolidays(){
+  const now=new Date(),today=holidays.filter(h=>{
+    const d=parseDate(h.date);return d&&d.getMonth()===now.getMonth()&&d.getDate()===now.getDate();
+  });
+  document.getElementById("view").innerHTML=`
+    <div class="page-header">
+      <div><h1 class="page-title">Профессиональные праздники</h1><p class="page-description">Оформление и работа с календарём аналогичны подразделу «Дни рождения».</p></div>
+      <button class="btn primary" onclick="openHolidayModal()">＋ Добавить праздник</button>
+    </div>
+    ${newsTabs("holidays")}
+    <div class="event-grid">
+      <section class="card event-panel highlight"><span class="badge">Сегодня</span><h2>Профессиональные праздники сегодня</h2>
+        ${today.length?today.map(h=>eventPerson(h.title,h.description,"★")).join(""):`<p>Сегодня профессиональных праздников нет.</p>`}
+      </section>
+      <section class="card event-panel">
+        <div class="section-header" style="padding:0 0 18px;border:0">
+          <div><span class="badge">По месяцам</span><h2>Календарь праздников</h2></div>
+          <select class="control" id="holidayMonth" onchange="renderHolidayMonth()">${monthOptions(now.getMonth())}</select>
+        </div>
+        <div id="holidayMonthList"></div>
+      </section>
+    </div>`;
+  renderHolidayMonth();
+}
+function renderHolidayMonth(){
+  const target=document.getElementById("holidayMonthList");
+  if(!target)return;
+  const month=Number(document.getElementById("holidayMonth").value);
+  const list=holidays.filter(h=>{const d=parseDate(h.date);return d&&d.getMonth()===month})
+    .sort((a,b)=>parseDate(a.date)-parseDate(b.date));
+  target.innerHTML=list.length?list.map(h=>{
+    const original=holidays.indexOf(h);
+    return `<div class="event-person"><div><div class="event-name">${esc(h.title)}</div><div class="event-role">${esc(h.description||"Без описания")}</div></div>
+      <div class="event-actions"><strong>${formatDate(h.date)}</strong><button class="btn danger small" onclick="deleteHoliday(${original})">✕</button></div></div>`;
+  }).join(""):`<div class="empty">В выбранном месяце праздников нет.</div>`;
+}
+function openHolidayModal(){
+  openModal(`
+    <div class="modal-header"><h2>Добавить профессиональный праздник</h2><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <div class="form-grid">
+      <label class="field full"><span>Название *</span><input id="hTitle"></label>
+      <label class="field"><span>Дата *</span><input id="hDate" type="date"></label>
+      <label class="field full"><span>Описание</span><textarea id="hDescription"></textarea></label>
+    </div>
+    <div class="modal-actions"><button class="btn outline" onclick="closeModal()">Отмена</button><button class="btn primary" onclick="saveHoliday()">Добавить</button></div>`);
+}
+function saveHoliday(){
+  const title=document.getElementById("hTitle").value.trim();
+  const date=document.getElementById("hDate").value;
+  if(!title||!date){toast("Укажите название и дату.","error");return}
+  holidays.push({id:"h"+Date.now(),title,date,description:document.getElementById("hDescription").value.trim()});
+  save();closeModal();render();toast("Праздник добавлен.");
+}
+function deleteHoliday(index){
+  if(!confirm("Удалить профессиональный праздник?"))return;
+  holidays.splice(index,1);save();render();toast("Праздник удалён.");
+}
+function eventPerson(name,role,right){
+  return `<div class="event-person"><div><div class="event-name">${esc(name)}</div><div class="event-role">${esc(role||"")}</div></div><strong>${esc(right)}</strong></div>`;
+}
+function monthOptions(selected){
+  return Array.from({length:12},(_,i)=>`<option value="${i}" ${i===selected?"selected":""}>${monthName(i)}</option>`).join("");
+}
+function parseDate(value){
+  if(!value)return null;
+  const d=new Date(value+"T00:00:00");
+  return isNaN(d)?null:d;
+}
+
+/* Дашборды */
+function completedYears(dateValue){
+  const date=parseDate(dateValue);
+  if(!date)return null;
+  const now=new Date();
+  let years=now.getFullYear()-date.getFullYear();
+  const anniversary=new Date(now.getFullYear(),date.getMonth(),date.getDate());
+  if(now<anniversary)years--;
+  return Math.max(0,years);
+}
+function decimalYears(dateValue){
+  const date=parseDate(dateValue);
+  if(!date)return null;
+  return Math.max(0,(Date.now()-date.getTime())/(365.2425*24*60*60*1000));
+}
+function percent(value,total){
+  return total?Math.round(value/total*100):0;
+}
+function dashboardLegendRow(label,value,total,color){
+  return `<div class="legend-row">
+    <span class="legend-dot" style="background:${color}"></span>
+    <span class="legend-label">${esc(label)}</span>
+    <span class="legend-value">${value} · ${percent(value,total)}%</span>
+  </div>`;
+}
+function dashboardBars(items){
+  const max=Math.max(1,...items.map(item=>item.value));
+  return `<div class="chart-bars">
+    ${items.map(item=>`
+      <div class="chart-column">
+        <div class="chart-value">${item.value}</div>
+        <div class="chart-bar" style="height:${item.value?Math.max(12,item.value/max*210):0}px;background:${item.color}"></div>
+        <div class="chart-axis-label">${esc(item.short)}</div>
+      </div>`).join("")}
+  </div>`;
+}
+function renderDashboards(){
+  const total=employees.length;
+  const male=employees.filter(e=>e.gender==="Мужской").length;
+  const female=employees.filter(e=>e.gender==="Женский").length;
+  const unspecified=total-male-female;
+
+  const ages=employees.map(e=>completedYears(e.birth)).filter(v=>v!==null);
+  const tenures=employees.map(e=>decimalYears(e.hire)).filter(v=>v!==null);
+  const averageAge=ages.length?Math.round(ages.reduce((a,b)=>a+b,0)/ages.length):0;
+  const averageTenure=tenures.length?(tenures.reduce((a,b)=>a+b,0)/tenures.length):0;
+
+  const ageItems=[
+    {label:"До 25 лет",short:"До 25",value:ages.filter(v=>v<25).length,color:"#2192ce"},
+    {label:"25–34 года",short:"25–34",value:ages.filter(v=>v>=25&&v<=34).length,color:"#2daed3"},
+    {label:"35–44 года",short:"35–44",value:ages.filter(v=>v>=35&&v<=44).length,color:"#5ac3af"},
+    {label:"45–54 года",short:"45–54",value:ages.filter(v=>v>=45&&v<=54).length,color:"#f2b449"},
+    {label:"55 лет и старше",short:"55+",value:ages.filter(v=>v>=55).length,color:"#8734dc"}
+  ];
+
+  const tenureItems=[
+    {label:"До 1 года",short:"До 1",value:tenures.filter(v=>v<1).length,color:"#72c7ec"},
+    {label:"1–3 года",short:"1–3",value:tenures.filter(v=>v>=1&&v<3).length,color:"#42aad7"},
+    {label:"3–5 лет",short:"3–5",value:tenures.filter(v=>v>=3&&v<5).length,color:"#168bd2"},
+    {label:"5–10 лет",short:"5–10",value:tenures.filter(v=>v>=5&&v<10).length,color:"#1973a8"},
+    {label:"Более 10 лет",short:"10+",value:tenures.filter(v=>v>=10).length,color:"#8030df"}
+  ];
+
+  const maleEnd=percent(male,total);
+  const femaleEnd=maleEnd+percent(female,total);
+
+  document.getElementById("view").innerHTML=`
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Дашборды</h1>
+        <p class="page-description">Показатели автоматически пересчитываются при добавлении, редактировании или удалении сотрудников.</p>
+      </div>
+    </div>
+
+    <div class="dashboard-stats">
+      <article class="card dashboard-stat">
+        <div class="dashboard-stat-value">${total}</div>
+        <div class="dashboard-stat-label">Всего сотрудников</div>
+      </article>
+      <article class="card dashboard-stat">
+        <div class="dashboard-stat-value">${male}</div>
+        <div class="dashboard-stat-label">Мужчин</div>
+      </article>
+      <article class="card dashboard-stat">
+        <div class="dashboard-stat-value">${female}</div>
+        <div class="dashboard-stat-label">Женщин</div>
+      </article>
+      <article class="card dashboard-stat">
+        <div class="dashboard-stat-value">${averageAge}</div>
+        <div class="dashboard-stat-label">Средний возраст, лет · стаж ${averageTenure.toFixed(1)} г.</div>
+      </article>
+    </div>
+
+    <div class="dashboard-grid">
+      <article class="card dashboard-card">
+        <h2>Распределение по полу</h2>
+        <p class="dashboard-card-description">На основании поля «Пол»</p>
+        <div class="donut-area">
+          <div class="donut" style="--male-part:${maleEnd}%;--female-part:${femaleEnd}%">
+            <div class="donut-center"><strong>${total}</strong><span>сотрудников</span></div>
+          </div>
+        </div>
+        <div class="chart-legend">
+          ${dashboardLegendRow("Мужской",male,total,"#168bd2")}
+          ${dashboardLegendRow("Женский",female,total,"#8d38da")}
+          ${dashboardLegendRow("Не указан",unspecified,total,"#b8c8d3")}
+        </div>
+      </article>
+
+      <article class="card dashboard-card">
+        <h2>Распределение по возрасту</h2>
+        <p class="dashboard-card-description">Возраст рассчитывается по дате рождения</p>
+        ${dashboardBars(ageItems)}
+        <div class="chart-legend">
+          ${ageItems.map(item=>dashboardLegendRow(item.label,item.value,total,item.color)).join("")}
+        </div>
+      </article>
+
+      <article class="card dashboard-card">
+        <h2>Распределение по стажу работы</h2>
+        <p class="dashboard-card-description">Стаж рассчитывается по дате приёма</p>
+        ${dashboardBars(tenureItems)}
+        <div class="chart-legend">
+          ${tenureItems.map(item=>dashboardLegendRow(item.label,item.value,total,item.color)).join("")}
+        </div>
+      </article>
+    </div>`;
+}
+
+function readFile(file){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>resolve(reader.result);
+    reader.onerror=reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+updateNav();
+render();
+</script>
+</body>
+</html>
